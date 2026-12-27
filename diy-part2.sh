@@ -13,6 +13,13 @@
 # 修改默认主题为 argon（路径不存在时跳过，不中断编译）
 sed -i 's/luci-theme-bootstrap/luci-theme-argon/g' feeds/luci/collections/luci/Makefile 2>/dev/null || true
 
+# 补齐 libffi：immortalwrt/packages 已将 libffi 移至核心仓库，而锁定的上游核心不含该包，
+# 导致 glib2-gobject 打包时报 "missing dependencies for the following libraries: libffi.so.8"
+if [ ! -f package/libs/libffi/Makefile ]; then
+  mkdir -p package/libs/libffi
+  cp "$GITHUB_WORKSPACE/package/libffi/Makefile" package/libs/libffi/Makefile
+fi
+
 # 启用 IPv4 策略路由（直接写入内核 platform config，绕过 make defconfig 的依赖检查）
 # CONFIG_KERNEL_IP_ADVANCED_ROUTER 在 OpenWrt Config.in 中无对应 wrapper，必须用此方式
 #for cfg in target/linux/msm89xx/config-*; do
