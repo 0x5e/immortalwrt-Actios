@@ -23,6 +23,14 @@ fi
 # 直接生成 raw ext4 的 system.img（去掉 sparse-img），便于 fastboot / EDL 直接刷入
 sed -i 's/IMAGE\/system\.img := append-rootfs | sparse-img | append-metadata/IMAGE\/system.img := append-rootfs | append-metadata/' target/linux/msm89xx/image/Makefile
 
+# 防止 00_rootfs_resizer 无条件 reboot 导致无限重启：
+# 该脚本末尾的 apk del rootfs-resizer 在本镜像无 apk 时失败，随后仍执行 reboot，
+# 导致 uci-defaults 来不及清理脚本，每次开机都重跑，/etc/config/wireless 永远无法生成。
+RESIZER="feeds/openstick/utils/rootfs-resizer/files/00_rootfs_resizer"
+if [ -f "$RESIZER" ]; then
+  sed -i '/^apk del rootfs-resizer$/d; /^reboot$/d' "$RESIZER"
+fi
+
 # 启用 IPv4 策略路由（直接写入内核 platform config，绕过 make defconfig 的依赖检查）
 # CONFIG_KERNEL_IP_ADVANCED_ROUTER 在 OpenWrt Config.in 中无对应 wrapper，必须用此方式
 #for cfg in target/linux/msm89xx/config-*; do
