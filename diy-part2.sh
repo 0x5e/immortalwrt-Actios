@@ -20,6 +20,9 @@ if [ ! -f package/libs/libffi/Makefile ]; then
   cp "$GITHUB_WORKSPACE/package/libffi/Makefile" package/libs/libffi/Makefile
 fi
 
+# 直接生成 raw ext4 的 system.img（去掉 sparse-img），便于 fastboot / EDL 直接刷入
+sed -i 's/IMAGE\/system\.img := append-rootfs | sparse-img | append-metadata/IMAGE\/system.img := append-rootfs | append-metadata/' target/linux/msm89xx/image/Makefile
+
 # 启用 IPv4 策略路由（直接写入内核 platform config，绕过 make defconfig 的依赖检查）
 # CONFIG_KERNEL_IP_ADVANCED_ROUTER 在 OpenWrt Config.in 中无对应 wrapper，必须用此方式
 #for cfg in target/linux/msm89xx/config-*; do
